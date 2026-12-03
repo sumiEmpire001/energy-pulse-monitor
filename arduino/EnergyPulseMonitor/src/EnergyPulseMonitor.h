@@ -4,6 +4,10 @@
 #include <math.h>
 #include <limits.h>
 namespace energy {
+inline bool elapsed_u32(uint32_t now,uint32_t before,uint32_t& elapsed) {
+  elapsed=static_cast<uint32_t>(now-before);
+  return elapsed>0 && elapsed<0x80000000UL;
+}
 struct Report {
  bool valid;uint64_t delta_pulses;double energy_kwh,estimated_cost;
  Report(bool v,uint64_t delta,double kwh,double cost):
@@ -15,8 +19,11 @@ class Meter {
    factor_(pulses_per_kwh),tariff_(tariff_per_kwh),
    have_last_(false),last_timestamp_(0),last_pulses_(0),total_(0){}
  Report record(uint32_t timestamp,uint64_t cumulative_pulses){
+  uint32_t elapsed=0;
   if(factor_==0||!isfinite(tariff_)||tariff_<0||
-     (have_last_&&(timestamp<=last_timestamp_||cumulative_pulses<last_pulses_)))
+     (have_last_&&(!elapsed_u32(timestamp,last_timestamp_,elapsed)||
+                    elapsed>=0x80000000UL))||
+     (have_last_&&cumulative_pulses<last_pulses_))
    return Report(false,0,0,0);
   uint64_t delta=have_last_?cumulative_pulses-last_pulses_:0;
   if(delta>UINT64_MAX-total_)return Report(false,0,0,0);
