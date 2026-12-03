@@ -24,7 +24,7 @@ jobs:
       - name: Configure CMake
         env:
           CXX: ${{ matrix.compiler }}
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build C++ core
         run: cmake --build build --parallel
       - name: Run C++ tests
