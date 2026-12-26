@@ -1,7 +1,7 @@
 #include <Arduino.h>
 #include <EnergyPulseMonitor.h>
+#include <DebouncedPulseCounter.h>
 // Connect only SAFE, ISOLATED logic-level pulses. Never connect AC mains.
-// A button to GND can simulate pulses, but bouncing may overcount.
 #if defined(ARDUINO_ARCH_ESP32)
 const int PULSE_PIN=27,ACTIVITY_LED=18;
 #define PULSE_ISR_ATTR IRAM_ATTR
@@ -9,8 +9,8 @@ const int PULSE_PIN=27,ACTIVITY_LED=18;
 const int PULSE_PIN=2,ACTIVITY_LED=8;
 #define PULSE_ISR_ATTR
 #endif
-volatile uint32_t raw_pulses=0;
-void PULSE_ISR_ATTR onPulse(){++raw_pulses;}
+energy::DebouncedPulseCounter pulse_counter(5000U); // Calibrate to meter output.
+void PULSE_ISR_ATTR onPulse(){ pulse_counter.on_pulse(micros()); }
 energy::Meter meter(1000,150.0);
 void setup(){
  Serial.begin(115200);pinMode(PULSE_PIN,INPUT_PULLUP);
@@ -18,7 +18,9 @@ void setup(){
  attachInterrupt(digitalPinToInterrupt(PULSE_PIN),onPulse,FALLING);
 }
 void loop(){
- noInterrupts();uint32_t count=raw_pulses;interrupts();
+ noInterrupts();
+ const uint32_t count=pulse_counter.snapshot();
+ interrupts();
  energy::Report r=meter.record(millis()/1000UL,count);
  digitalWrite(ACTIVITY_LED,r.valid&&r.delta_pulses>0?HIGH:LOW);
  Serial.print("valid=");Serial.print(r.valid);
