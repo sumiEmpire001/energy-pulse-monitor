@@ -16,7 +16,7 @@ class Meter {
    have_last_(false),last_timestamp_(0),last_pulses_(0),total_(0){}
  Report record(uint32_t timestamp,uint64_t cumulative_pulses){
   if(factor_==0||!isfinite(tariff_)||tariff_<0||
-     (have_last_&&(timestamp<=last_timestamp_||cumulative_pulses<last_pulses_)))
+     (have_last_&&((static_cast<uint32_t>(timestamp-last_timestamp_)==0U)||\n     (static_cast<uint32_t>(timestamp-last_timestamp_)>=0x80000000UL)||cumulative_pulses<last_pulses_)))
    return Report(false,0,0,0);
   uint64_t delta=have_last_?cumulative_pulses-last_pulses_:0;
   if(delta>UINT64_MAX-total_)return Report(false,0,0,0);
