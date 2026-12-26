@@ -10,7 +10,7 @@ The debounce threshold must be calibrated to the meter's documented pulse width/
 
 ## Board example
 
-The existing sketch uses Uno D2 / ESP32 GPIO27 for isolated logic-level pulses and Uno D8 / ESP32 GPIO18 for an LED. Never connect GPIO to mains. Use an appropriately rated, certified isolated pulse interface and verify voltage levels. Physical meter calibration, nonvolatile total storage, tamper detection and billing certification are out of scope.
+The existing sketch uses Uno D2 / ESP32 GPIO27 for isolated logic-level pulses and Uno D8 / ESP32 GPIO18 for an LED. Never connect GPIO to mains. Use an appropriately rated, certified isolated pulse interface and verify voltage levels. Physical meter calibration, the cumulative meter timestamp now uses unsigned elapsed-time validation, and the sketch passes raw millis() so its 32-bit rollover is accepted when sampled at least once per 2^31 ms. Nonvolatile total storage, tamper detection and billing certification are out of scope.
 
 ## Tests
 
