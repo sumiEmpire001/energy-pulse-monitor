@@ -21,7 +21,7 @@ void loop(){
  noInterrupts();
  const uint32_t count=pulse_counter.snapshot();
  interrupts();
- energy::Report r=meter.record(millis()/1000UL,count);
+ energy::Report r=meter.record(millis(),count);
  digitalWrite(ACTIVITY_LED,r.valid&&r.delta_pulses>0?HIGH:LOW);
  Serial.print("valid=");Serial.print(r.valid);
  Serial.print(" delta=");Serial.print(static_cast<unsigned long>(r.delta_pulses));
