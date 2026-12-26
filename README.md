@@ -1,45 +1,22 @@
 # energy-pulse-monitor
 
-Converts cumulative meter pulses into energy usage and estimated costs using decimal arithmetic. First reading establishes baseline; resets are rejected. This is not a billing-grade meter and does not persist data.
+Converts cumulative isolated meter pulses into energy and estimated cost. The Python Decimal implementation is preserved. The C++11 meter uses floating point and is not billing-grade.
 
-## Requirements and tests
+## Debounced interrupt pulse capture
 
-Python 3.10+; standard library only.
+`DebouncedPulseCounter.h` adds a fixed-memory helper for GPIO interrupt capture. Configure a minimum pulse interval in microseconds, call `on_pulse(micros())` from the ISR, and read `snapshot()` with interrupts briefly disabled on single-core Arduino targets. The unsigned subtraction handles one 32-bit micros() rollover provided pulse events arrive more frequently than half the timer range. The counter itself is 32-bit and wraps naturally; consumers must take snapshots frequently enough to avoid ambiguous multiple wraps.
 
-```bash
-python -m unittest discover -s tests -v
-```
+The debounce threshold must be calibrated to the meter's documented pulse width/rate. Too large a threshold silently drops legitimate pulses; too small a threshold allows contact bounce/noise. The helper is not thread-safe for arbitrary RTOS tasks; use a critical section or atomic snapshot on multicore ESP32 applications.
 
-## Example
+## Board example
 
-```python
-from core import PulseMeter
-meter = PulseMeter(1000, "150")
-meter.record(1, 200)
-print(meter.record(2, 700))
-```
+The existing sketch uses Uno D2 / ESP32 GPIO27 for isolated logic-level pulses and Uno D8 / ESP32 GPIO18 for an LED. Never connect GPIO to mains. Use an appropriately rated, certified isolated pulse interface and verify voltage levels. Physical meter calibration, nonvolatile total storage, tamper detection and billing certification are out of scope.
 
-GitHub Actions runs the unit tests across Python 3.10, 3.12 and 3.13. Check CI status before treating a push as verified.
-
-## Arduino / ESP32 C++ implementation
-
-The Python decimal-based prototype is preserved. The C++11
-`arduino/EnergyPulseMonitor/src/EnergyPulseMonitor.h` provides monotonic
-counter checks, a baseline reading, accumulated pulse-to-kWh calculations,
-overflow checks and **approximate** tariff estimates. Unlike Python Decimal,
-embedded C++ uses floating point and is not appropriate for financial billing.
-
-The `PulseIndicator` sketch counts isolated logic-level pulses on an
-interrupt pin (Uno D2; ESP32 GPIO27) and displays activity on an LED
-(Uno D8; ESP32 GPIO18). Use only a safely isolated pulse output or a
-test button. **Never connect Arduino or ESP32 GPIO to live AC mains.**
-Debouncing, counter persistence, rollover recovery and metering calibration
-are still required for real deployments.
+## Tests
 
 ```sh
-cmake -S . -B build
-cmake --build build
-ctest --test-dir build --output-on-failure
+python -m unittest discover -s tests -v
+cmake -S . -B build && cmake --build build && ctest --test-dir build --output-on-failure
 ```
-GitHub Actions attempts GCC/Clang tests and Uno/ESP32 firmware compilation.
-This prototype has not been validated on electricity metering hardware.
+
+Host tests do not verify electrical safety or hardware. The C++ tariff estimate is approximate; use decimal arithmetic and audited metering equipment for billing.
