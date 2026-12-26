@@ -28,5 +28,5 @@ int main(){
  assert(!wrap.on_pulse(2U));
  assert(wrap.on_pulse(3U));
  assert(wrap.snapshot()==2U);
- assert(!DebouncedPulseCounter(0U).configuration_valid());
+ assert(!DebouncedPulseCounter(0U).configuration_valid());\n Meter rollover(1000,0);\n assert(rollover.record(0xFFFFFF00UL,10U).valid);\n Report after_wrap=rollover.record(0x000002E8UL,11U);\n assert(after_wrap.valid && after_wrap.delta_pulses==1U);
 }
