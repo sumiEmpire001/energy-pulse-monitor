@@ -23,7 +23,7 @@ int main(){
  assert(!counter.on_pulse(12000U));
  assert(counter.on_pulse(15000U));
  assert(counter.snapshot()==2U);
- DebouncedPulseCounter wrap(10U);
+ DebouncedPulseCounter wrap(11U);
  assert(wrap.on_pulse(0xFFFFFFF8UL));
  assert(!wrap.on_pulse(2U));
  assert(wrap.on_pulse(3U));
